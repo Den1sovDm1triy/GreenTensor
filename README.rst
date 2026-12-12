@@ -122,6 +122,10 @@ Quick start
 
 See ``examples/`` for end-to-end scripts (Luneburg / Maxwell lenses).
 
+The `constant-angle deflector example <examples/constant_angle_deflector/README.md>`_
+derives the generalized Eaton profile, reproduces the four shell permittivities
+and checks the local and global scattering peaks against scattnlay.
+
 Convention
 ----------
 
