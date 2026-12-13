@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сферический дефлектор на заданный угол — GreenTensor Guides</title>
+  <meta name="description" content="Расчёт обобщённой линзы Итона в GreenTensor: радиальный профиль, четыре диэлектрических слоя и угловая диаграмма рассеяния для поворота лучей на 90°.">
+  <link rel="canonical" href="https://greentensor.ru/guides/constant-angle-deflector.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    try {
+      if (localStorage.getItem('gt-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#07090a; --surface:#0f1815; --line:#263c33; --ink:#d8efe5;
+      --muted:#a3b8ae; --accent:#00ff9c; --code:#0a1411;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg:#f4f7f6; --surface:#fff; --line:#cbd9d1; --ink:#0e1f18;
+      --muted:#50665b; --accent:#047857; --code:#eef3f1;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:var(--bg); font:1rem/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+    a { color:var(--accent); text-underline-offset:.18em }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+    header { border-bottom:1px solid var(--line); background:var(--surface) }
+    .bar { width:min(73.75rem,100%); margin:auto; min-height:3.75rem; padding:.5rem clamp(1rem,3vw,2rem); display:flex; align-items:center; gap:1rem; flex-wrap:wrap }
+    .brand { display:flex; align-items:center; gap:.55rem; font-size:1.05rem; font-weight:750; color:var(--ink); text-decoration:none }
+    .brand b { color:var(--accent) }
+    .brand img { width:26px; height:26px }
+    .guides { border-left:1px solid var(--line); padding-left:1rem; color:var(--muted) }
+    .theme { margin-left:auto; border:1px solid var(--line); border-radius:.4rem; padding:.35rem .7rem; color:var(--ink); background:transparent; font:inherit; font-size:.8rem; cursor:pointer }
+    main { width:min(100%,57rem); margin:auto; padding:clamp(2rem,6vw,4.5rem) clamp(1rem,4vw,2.25rem) 4rem }
+    h1,h2,h3 { line-height:1.16; letter-spacing:-.03em; text-wrap:balance }
+    h1 { margin:0; font-size:clamp(2rem,5vw,3.8rem) }
+    h2 { font-size:clamp(1.45rem,3vw,2rem); margin:0 0 1rem }
+    h3 { font-size:1.07rem; margin:1.6rem 0 .45rem }
+    .intro { font-size:clamp(1.05rem,2vw,1.22rem); color:var(--muted); max-width:48rem }
+    section { border-top:1px solid var(--line); margin-top:2.25rem; padding-top:1.7rem }
+    nav.toc { display:flex; flex-wrap:wrap; gap:.3rem 1.2rem; margin:1.4rem 0 }
+    nav.toc a { font-size:.9rem }
+    .equation, pre { background:var(--code); border-radius:.5rem; border:1px solid var(--line); padding:.75rem 1rem; overflow-x:auto }
+    .equation { font:1.12rem/1.65 Georgia,"Times New Roman",serif }
+    .principal { border-left:3px solid var(--accent); font-size:1.35rem }
+    pre { line-height:1.55; font-size:.88rem }
+    code { font-family:"JetBrains Mono",ui-monospace,Menlo,monospace }
+    .table-wrap { max-width:100%; overflow-x:auto; margin:1rem 0 }
+    table { border-collapse:collapse; width:100%; line-height:1.4; font-variant-numeric:tabular-nums }
+    caption { text-align:left; font-weight:600; padding-bottom:.6rem }
+    th,td { text-align:right; padding:.65rem .6rem; border-bottom:1px solid var(--line) }
+    th { font-size:.9rem; color:var(--muted) }
+    th:first-child,td:first-child { text-align:left }
+    figure { margin:1.25rem 0 }
+    figure img { display:block; width:100%; height:auto; border-radius:.5rem; background:#fff }
+    figcaption { color:var(--muted); font-size:.9rem; margin-top:.5rem }
+    .sources { padding-left:1.25rem }
+    .sources li { margin:.4rem 0 }
+    @media(max-width:38rem) {
+      th,td { padding:.5rem .3rem; font-size:.83rem }
+      .bar { gap:.7rem }
+      .guides { padding-left:.7rem }
+      .equation { padding:.55rem .7rem }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="bar" aria-label="Навигация по GreenTensor">
+    <a class="brand" href="../index.html"><img src="../favicon.svg" alt=""><span>Green<b>Tensor</b></span></a>
+    <a class="guides" href="../guides.html">Guides</a>
+    <button class="theme" type="button" id="theme" hidden></button>
+  </nav>
+</header>
+<main>
+  <h1>Сферический дефлектор на заданный угол</h1>
+  <p class="intro">Как выбрать показатель преломления сферы, чтобы лучи поворачивали на 90°? Пример восстанавливает непрерывный профиль обобщённой линзы Итона, заменяет его четырьмя диэлектрическими слоями и вычисляет диаграмму рассеяния получившейся сферы.</p>
+  <nav class="toc" aria-label="Разделы примера">
+    <a href="#profile">Профиль</a><a href="#layers">Слои</a><a href="#pattern">Угловая диаграмма</a><a href="#run">Запуск</a><a href="#sources">Источники</a>
+  </nav>
+
+  <section id="profile">
+    <h2>Профиль для постоянного угла</h2>
+    <p>Пусть <i>a</i> — радиус изотропной сферы в свободном пространстве, <i>x</i> = <i>r/a</i> — относительный радиус, <i>p</i> = <i>b/a</i> — относительный прицельный параметр. На поверхности <i>n</i>(1) = 1. Входное условие задаёт угол <i>α</i> между входящим и выходящим направлениями каждого регулярного луча, 0 &lt; <i>b</i> &lt; <i>a</i>. Угол в формулах выражен в радианах.</p>
+    <p>Обозначим <i>q</i> = <i>xn</i>(<i>x</i>). На физической ветви <i>q</i> возрастает от нуля до единицы, в точке поворота <i>q</i> = <i>p</i>. Обращение лучевого интеграла по Абелю для постоянного угла даёт</p>
+    <div class="equation"><i>ln n</i> = (α/π) ∫<sub>q</sub><sup>1</sup> d<i>s</i>/√(<i>s</i>² − <i>q</i>²) = (α/π) arcosh(1/<i>q</i>).</div>
+    <p>Отсюда cosh(ν ln <i>n</i>) = 1/(<i>xn</i>). Через сумму экспонент получаем неявное уравнение профиля</p>
+    <div class="equation principal"><i>n</i><sup>1+ν</sup> + <i>n</i><sup>1−ν</sup> = 2<i>a</i>/<i>r</i>, &nbsp; ν = π/α.</div>
+    <p>При 0 &lt; α &lt; π каждому радиусу 0 &lt; <i>x</i> ≤ 1 соответствует единственный корень <i>n</i> ≥ 1. При α = π получается классический профиль Итона <i>n</i> = √(2/<i>x</i> − 1). При α → 0 и фиксированном <i>x</i> &gt; 0 показатель стремится к единице. Центр идеального профиля сингулярен, а луч с <i>b</i> = <i>a</i> касается поверхности.</p>
+    <p>Каждый луч поворачивает в своей меридиональной плоскости. Лучи по разные стороны оси поворачивают зеркально. Для полного параллельного пучка выходные направления лежат на поверхности конуса с полярным углом α.</p>
+  </section>
+
+  <section id="layers">
+    <h2>Четыре диэлектрических слоя</h2>
+    <p>Зададим α = 90°, относительную магнитную проницаемость μ<sub>r</sub> = 1 и радиусы границ через каждые <i>a</i>/4. Целевой профиль относительной диэлектрической проницаемости равен ε(<i>x</i>) = <i>n</i>²(<i>x</i>). Для каждого слоя вычислим его объёмное среднее</p>
+    <div class="equation">ε̄<sub>j</sub> = 3 ∫<sub>u</sub><sup>v</sup> <i>n</i>²(<i>x</i>) <i>x</i>² d<i>x</i> / (<i>v</i>³ − <i>u</i>³),</div>
+    <p>где <i>u</i> и <i>v</i> — внутренний и внешний относительные радиусы слоя. Интеграл по ядру конечен. Объёмное среднее даёт единственный минимум интеграла ∫(ε − ε<sub>L</sub>)² d<i>V</i> среди кусочно-постоянных профилей ε<sub>L</sub> с заданными границами.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Проницаемости от центра к поверхности</caption>
+        <thead><tr><th scope="col">Слой</th><th scope="col">Внешний радиус, <i>r/a</i></th><th scope="col">Средняя ε</th><th scope="col">ε в волновой модели</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>0,25</td><td>5,003197</td><td>5,00</td></tr>
+          <tr><td>2</td><td>0,50</td><td>2,723974</td><td>2,72</td></tr>
+          <tr><td>3</td><td>0,75</td><td>1,790640</td><td>1,79</td></tr>
+          <tr><td>4</td><td>1,00</td><td>1,224503</td><td>1,22</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Для средних полной точности отношение объёмных норм ‖ε − ε<sub>L</sub>‖₂ / ‖ε‖₂ равно <strong>16,01 %</strong>. Если сначала разделить ошибку на ε в каждой точке, а затем взять среднеквадратичное значение по объёму, получится <strong>12,03 %</strong>. Обе оценки характеризуют точность воспроизведения профиля. Угловую диаграмму рассчитывает волновой решатель.</p>
+  </section>
+
+  <section id="pattern">
+    <h2>Куда рассеивает четырёхслойная сфера</h2>
+    <p>Плоская волна частотой 10 ГГц освещает всю сферу радиусом <i>a</i> = 5λ в свободном пространстве, <i>k</i><sub>0</sub><i>a</i> = 10π. Слои изотропны, без потерь. Для расчёта использованы округлённые ε из последнего столбца. В дальней зоне угол θ отсчитывается от направления распространения падающей волны.</p>
+    <figure>
+      <a href="../diagrams/constant-angle-deflector.png" aria-label="Открыть рисунок в полном размере"><img src="../diagrams/constant-angle-deflector.png" width="2130" height="762" loading="lazy" alt="Непрерывный профиль и четыре слоя. Глобальный максимум при 0°, ближайший к 90° локальный максимум усреднённой интенсивности при 88,29°."></a>
+      <figcaption>Слева — проницаемость по радиусу. В центре — угловая диаграмма средней интенсивности. Справа — её участок от 80° до 100° в той же нормировке.</figcaption>
+    </figure>
+    <p>GreenTensor вычисляет амплитуды рассеяния <i>S</i>₁ и <i>S</i>₂. Для неполяризованного падения интенсивность пропорциональна (|<i>S</i>₁|² + |<i>S</i>₂|²)/2.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Максимумы на угловой сетке от 0° до 180° с шагом 0,01°</caption>
+        <thead><tr><th scope="col">Поляризация относительно плоскости рассеяния</th><th scope="col">Глобальный максимум</th><th scope="col">Ближайший к 90° локальный максимум</th><th scope="col">Уровень локального максимума</th></tr></thead>
+        <tbody>
+          <tr><td>Перпендикулярная</td><td>0°</td><td>89,47°</td><td>−30,85 дБ</td></tr>
+          <tr><td>Параллельная</td><td>0°</td><td>86,88°</td><td>−29,20 дБ</td></tr>
+          <tr><td>Среднее по двум поляризациям</td><td>0°</td><td>88,29°</td><td>−30,64 дБ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>За 0 дБ в каждой строке принят её глобальный максимум. При таком освещении самый сильный максимум рассеянного поля направлен вперёд. Ближайший к заданным 90° локальный максимум средней интенсивности приходится на <strong>88,29°</strong>, что даёт отклонение <strong>1,71°</strong>. Его уровень на <strong>30,64 дБ</strong> ниже переднего. Расчёты GreenTensor при 66 членах разложения и scattnlay 2.4 при автоматическом выборе 83 членов воспроизводят значения таблицы.</p>
+  </section>
+
+  <section id="run">
+    <h2>Воспроизвести расчёт</h2>
+    <p>В виртуальном окружении Python выполните из корня клонированной библиотеки</p>
+    <pre tabindex="0"><code>python -m pip install .
+cd examples/constant_angle_deflector
+python verify_profile.py
+python layers.py
+python wave_scattering.py --csv reproduced.csv
+python plot_results.py --csv reproduced.csv --output reproduced.png</code></pre>
+    <p>Первый скрипт решает уравнение профиля и проверяет угол прямым интегрированием траектории. Второй вычисляет четыре средние проницаемости и ошибки аппроксимации. Последние две команды рассчитывают рассеяние и строят рисунок. Для независимой сверки установите scattnlay 2.4 в совместимом окружении и выполните <code>python wave_scattering.py --solver scattnlay</code>.</p>
+    <p><a href="https://github.com/Den1sovDm1triy/GreenTensor/blob/62fee37cece3fefb360824be42a79aa920f6bac0/examples/constant_angle_deflector/verify_profile.py">Код проверки профиля</a> · <a href="https://github.com/Den1sovDm1triy/GreenTensor/blob/62fee37cece3fefb360824be42a79aa920f6bac0/examples/constant_angle_deflector/wave_scattering.py">Код волнового расчёта</a> · <a href="https://github.com/Den1sovDm1triy/GreenTensor/tree/62fee37cece3fefb360824be42a79aa920f6bac0/examples/constant_angle_deflector">Все файлы примера</a> · <a href="https://raw.githubusercontent.com/Den1sovDm1triy/GreenTensor/62fee37cece3fefb360824be42a79aa920f6bac0/examples/constant_angle_deflector/pattern.csv">Данные диаграммы, CSV</a></p>
+  </section>
+
+  <section id="sources">
+    <h2>Источники модели</h2>
+    <ul class="sources">
+      <li>Ким записал точное неявное уравнение профиля обобщённой линзы Итона для произвольного угла. <a href="https://arxiv.org/pdf/1109.3977#page=1">Kim, 2011, уравнение (4)</a>.</li>
+      <li>В решении обобщённой обратной задачи Люнеберга тот же профиль получается при <i>A</i> = 1 и <i>B</i> = α/π. <a href="https://www.physics.muni.cz/~tomtyc/papers-tom/geodesic.pdf#page=4">Šarbort и Tyc, 2012, таблица 1 и уравнение (17)</a>.</li>
+      <li>Пример расчёта десятислойного дефлектора на 90° приведён в исследовании градиентных линз. <a href="https://doi.org/10.1088/1367-2630/14/3/035011">Chang и соавт., 2012, § 4.1 и рисунок 5</a>.</li>
+      <li>Для независимой проверки использован алгоритм рассеяния на многослойной сфере. <a href="https://doi.org/10.1016/j.cpc.2009.07.010">Peña и Pal, 2009, scattnlay</a>.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  const theme = document.getElementById('theme');
+  function showThemeLabel() {
+    theme.textContent = document.documentElement.dataset.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  }
+  theme.hidden = false;
+  showThemeLabel();
+  theme.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('gt-theme', root.dataset.theme); } catch (e) {}
+    showThemeLabel();
+  });
+</script>
+</body>
+</html>

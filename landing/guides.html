@@ -487,6 +487,7 @@ img{max-width:100%}
       <a href="#t-metal">2 · Металлическая сфера</a>
       <a href="#t-head">3 · Модель головы</a>
       <a href="#t-sweep">4 · Параметрический свип</a>
+      <a href="guides/constant-angle-deflector.html">5 · Сферический дефлектор</a>
 
       <span class="toc-section">Использование</span>
       <a href="#api">Python API</a>
@@ -597,6 +598,10 @@ img{max-width:100%}
           <h4>Линза Люнеберга</h4>
           <p>Ступенчатое приближение градиентного профиля&nbsp;ε(r), оценка ширины луча и уровня
           боковых лепестков. Подходит для оптимизации числа слоёв при 3D-печати.</p>
+        </div>
+        <div class="tutorial-card">
+          <h4><a href="guides/constant-angle-deflector.html">Сферический дефлектор на заданный угол</a></h4>
+          <p>Профиль обобщённой линзы Итона, проницаемости четырёх слоёв и угловая диаграмма при освещении плоской волной.</p>
         </div>
         <div class="tutorial-card">
           <span class="tag">Радиолокация</span>
@@ -1238,7 +1243,7 @@ cd GreenTensor && pip install -e .
 /* === TOC: highlight current section on scroll === */
 (function(){
   const toc = document.getElementById('toc');
-  const links = [...toc.querySelectorAll('nav a')];
+  const links = [...toc.querySelectorAll('nav a[href^="#"]')];
   const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const setActive = id => {
     links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
